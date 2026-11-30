@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPR Pitshop N Sportz — Ride Beyond Limits</title>
+<meta name="description" content="Premium motorcycle helmets, riding gear, accessories and spare parts in Ooty, Tamil Nadu.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:ital,wght@0,300;0,600;0,700;0,800;1,300;1,700;1,800;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/showcase.css">
+</head>
+<body data-nav="index.html" data-solid-after="#showcase">
+
+<main>
+  <!-- 01 Scroll showcase: each scroll step = next category -->
+  <section class="showcase" id="showcase" aria-label="KPR product showcase"></section>
+
+  <div class="marquee" aria-hidden="true"><div>
+    <span>Ride Beyond Limits</span><span>Helmets</span><span>Riding Gear</span><span>Spare Parts</span><span>Free Fitting in Ooty</span><span>Rider Club</span>
+    <span>Ride Beyond Limits</span><span>Helmets</span><span>Riding Gear</span><span>Spare Parts</span><span>Free Fitting in Ooty</span><span>Rider Club</span>
+  </div></div>
+
+  <!-- 02 Shop by category: pinned horizontal scroll -->
+  <section class="hscroll" id="hscroll">
+    <div class="hs-stage" id="categories">
+      <div class="wrap section-head" style="margin:0 auto"><h2 class="section-title">Shop by Category</h2><a href="shop.html" class="link-arrow">All Products <span data-i="arrow"></span></a></div>
+      <div class="hs-track" id="hsTrack"></div>
+    </div>
+  </section>
+
+  <!-- 03 Featured -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2 class="section-title">Featured Products</h2><a href="shop.html" class="link-arrow">View All Products <span data-i="arrow"></span></a></div>
+      <div class="grid grid-4" id="featured"></div>
+    </div>
+  </section>
+
+  <!-- Brands -->
+  <section class="brands" aria-label="Top brands">
+    <div class="wrap">
+      <div class="brands-label">Top<br>Brands</div>
+      <div class="brand-row">
+        <a href="shop.html?brand=KTM" class="brand ktm">KTM</a>
+        <a href="shop.html?brand=Royal%20Enfield" class="brand re">ROYAL<br>ENFIELD</a>
+        <a href="shop.html?brand=LS2" class="brand">LS2</a>
+        <a href="shop.html?brand=Axor" class="brand">AXOR</a>
+        <a href="shop.html?brand=Akrapovic" class="brand akr">AKRAPOVIČ</a>
+        <a href="shop.html?brand=Alpinestars" class="brand alp">alpinestars</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Rider Club -->
+  <section class="community">
+    <div class="community-img"><img src="assets/img/community.jpg" alt="Rider on a mountain road in the Nilgiris" loading="lazy"></div>
+    <div class="community-body">
+      <div class="reveal">
+        <span class="eyebrow">More than a shop</span>
+        <h2 class="display"><span class="thin">A</span> Community<br><span class="thin">of</span> <span class="o">Riders</span></h2>
+        <p>Join KPR Rider Club for exclusive offers, riding events and more.</p>
+        <a href="rider-club.html" class="btn btn-outline">Join Now <span data-i="arrow"></span></a>
+      </div>
+      <div class="perks reveal">
+        <a href="contact.html" class="perk"><span data-i="helmet"></span>Expert Advice</a>
+        <a href="about.html#services" class="perk"><span data-i="wrench"></span>Installation Service</a>
+        <a href="contact.html" class="perk"><span data-i="pin"></span>Ooty Showroom</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Store showcase / newsletter -->
+  <section class="section">
+    <div class="wrap">
+      <div class="loop-box reveal">
+        <div class="loop-news">
+          <div><h3>Stay in the Loop</h3><p>Get the latest offers, new arrivals and riding updates.</p></div>
+          <form class="sub-form" id="subForm"><input type="email" required placeholder="Enter your email address" aria-label="Email address"><button>Subscribe</button></form>
+        </div>
+        <div class="loop-store">
+          <h4>Visit Our Store</h4>
+          <div class="addr"><span data-i="pin"></span><span>KPR Pitshop N Sportz<br>Ooty, Tamil Nadu<br><a href="contact.html" class="link-arrow" style="margin-top:6px">Directions &amp; hours <span data-i="arrow"></span></a></span></div>
+        </div>
+        <div class="loop-img"><img src="assets/img/store.jpg" alt="KPR Pitshop N Sportz showroom front" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const K = KPR, U = KPRUI, $ = U.$;
+  document.querySelectorAll('[data-i]').forEach(el => el.outerHTML = U.I[el.dataset.i]);
+
+  // Category cards for the pinned horizontal scroller (photo = first product photo in that category)
+  const pics = { helmets: '1571819507488-0e1dfe7cc22d', 'riding-gear': '1727515546577-f7d82a47b51d', gloves: '1792591965213-0df73aff658d', accessories: '1792838701039-7974cde7297a', 'spare-parts': '1525207106105-b340f7384b30', boots: '1725387023639-28e9a42a83b1', maintenance: '1769028886710-3ecefa6d0acd' };
+  $('#hsTrack').innerHTML = K.categories.filter(c => !c.parent).map((c, i) => {
+    const n = K.products.filter(p => p.category === c.id && p.status === 'published').length;
+    const img = pics[c.id] ? `https://images.unsplash.com/photo-${pics[c.id]}?auto=format&fit=crop&w=700&h=930&q=80` : K.IMG(c.img);
+    return `<a class="hs-card" href="shop.html?cat=${c.id}"><span class="idx">${String(i + 1).padStart(2, '0')}</span><img src="${img}" alt="" loading="lazy"><div><span><h3>${K.esc(c.name)}</h3><small>${n} product${n === 1 ? '' : 's'}</small></span><span class="go">${U.I.arrow}</span></div></a>`;
+  }).join('');
+
+  // Featured
+  const feat = K.products.filter(p => p.featured && p.status === 'published').slice(0, 4);
+  $('#featured').innerHTML = feat.map(U.card).join('');
+  U.reveal();
+
+  $('#subForm').onsubmit = e => { e.preventDefault(); e.target.reset(); U.toast('Thanks! You’re subscribed to KPR updates.'); };
+});
+</script>
+<script src="assets/js/showcase.js"></script>
+</body>
+</html>

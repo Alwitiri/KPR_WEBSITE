@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cart — KPR Pitshop N Sportz</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:ital,wght@0,300;0,600;0,700;0,800;1,300;1,700;1,800;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-nav="cart.html">
+<main>
+  <section class="page-hero"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Cart</div><h1 class="display">Your <span class="o">Cart</span></h1></div></section>
+  <section class="section"><div class="wrap" id="root"></div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/cart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const K = KPR, U = KPRUI, $ = U.$;
+  function render() {
+    const lines = KPRCart.lines();
+    if (!lines.length) { $('#root').innerHTML = `<div class="empty">Your cart is empty.<br><br><a href="shop.html" class="btn btn-outline">Start shopping ${U.I.arrow}</a></div>`; return; }
+    const t = KPRCart.totals();
+    $('#root').innerHTML = `<div class="cart-layout">
+      <div class="panel"><h3>${lines.length} item${lines.length > 1 ? 's' : ''}</h3>
+        ${lines.map((l, i) => `<div class="cart-row">
+          <a class="thumb" href="product.html?id=${l.p.id}"><img src="${K.IMG(l.p.images[0])}" alt=""></a>
+          <div><a href="product.html?id=${l.p.id}" class="p-name">${K.esc(l.p.name)}</a>
+            <div class="meta">${K.esc(l.variant || l.p.brand)} · ${K.inr(K.priceOf(l.p))}</div>
+            ${l.p.stock < l.qty ? `<div class="meta" style="color:var(--red)">Only ${l.p.stock} available</div>` : ''}
+            <button class="remove" data-rm="${i}">Remove</button></div>
+          <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Decrease">−</button><input value="${l.qty}" readonly aria-label="Quantity"><button data-q="${i}" data-d="1" aria-label="Increase">+</button></div>
+          <b class="line-total">${K.inr(K.priceOf(l.p) * l.qty)}</b>
+        </div>`).join('')}
+      </div>
+      <div class="panel"><h3>Order Summary</h3>
+        <div class="sum-row"><span>Subtotal</span><span>${K.inr(t.sub)}</span></div>
+        ${t.discount ? `<div class="sum-row" style="color:var(--green)"><span>Coupon ${K.esc(t.coupon)}</span><span>− ${K.inr(t.discount)}</span></div>` : ''}
+        <div class="sum-row"><span>Shipping</span><span>${t.ship ? K.inr(t.ship) : 'Free'}</span></div>
+        <div class="sum-row total"><span>Total</span><span>${K.inr(t.total)}</span></div>
+        <form class="coupon" id="coupon"><input class="input" placeholder="Coupon code" value="${K.esc(t.coupon || '')}" aria-label="Coupon code"><button class="btn btn-ghost">Apply</button></form>
+        <a href="checkout.html" class="btn btn-solid btn-block">Proceed to Checkout ${U.I.arrow}</a>
+        <p style="font-size:12px;color:var(--muted);margin-top:14px;text-align:center">Free shipping above ₹2,999 · Store pickup always free</p>
+      </div></div>`;
+  }
+  document.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'), rm = e.target.closest('[data-rm]');
+    if (q) { KPRCart.change(+q.dataset.q, +q.dataset.d); render(); }
+    if (rm) { KPRCart.remove(+rm.dataset.rm); render(); }
+  });
+  document.addEventListener('submit', e => { if (e.target.id !== 'coupon') return; e.preventDefault(); const r = KPRCart.applyCoupon(e.target.querySelector('input').value); U.toast(r.msg); render(); });
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop — KPR Pitshop N Sportz</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:ital,wght@0,300;0,600;0,700;0,800;1,300;1,700;1,800;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-nav="shop.html">
+<main>
+  <section class="page-hero"><div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / <span id="crumb">Shop</span></div>
+    <span class="eyebrow">Gear up</span>
+    <h1 class="display" id="pageTitle">All <span class="o">Products</span></h1>
+    <p id="pageSub">Helmets, riding gear, accessories, spare parts and maintenance — tested on Nilgiris roads.</p>
+  </div></section>
+
+  <section class="section" id="categories"><div class="wrap shop-layout">
+    <aside class="filters" id="filters">
+      <div class="filter-group"><h6>Search</h6><input class="input" id="q" placeholder="Search products"></div>
+      <div class="filter-group"><h6>Category</h6><div id="fCats"></div></div>
+      <div class="filter-group"><h6>Brand</h6><div id="fBrands"></div></div>
+      <div class="filter-group"><h6>Price (₹)</h6><div class="range-row"><input class="input" id="pMin" type="number" placeholder="Min" min="0"><input class="input" id="pMax" type="number" placeholder="Max" min="0"></div></div>
+      <div class="filter-group"><label class="check"><input type="checkbox" id="inStock"> In stock only</label><label class="check"><input type="checkbox" id="onSale"> On sale</label></div>
+      <div class="filter-group"><button class="btn btn-ghost btn-block" id="clear">Clear filters</button></div>
+    </aside>
+    <div>
+      <div class="toolbar">
+        <span class="count" id="count"></span>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost filter-toggle" id="fToggle">Filters</button>
+          <select class="select" id="sort" aria-label="Sort products">
+            <option value="featured">Sort: Featured</option><option value="low">Price: Low to high</option><option value="high">Price: High to low</option><option value="name">Name A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-3" id="list"></div>
+    </div>
+  </div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const K = KPR, U = KPRUI, $ = U.$;
+  const all = K.products.filter(p => p.status === 'published');
+  const params = new URLSearchParams(location.search);
+  const state = { q: params.get('q') || '', cats: new Set(params.get('cat') ? [params.get('cat')] : []), brands: new Set(params.get('brand') ? [params.get('brand')] : []) };
+  const brands = [...new Set(all.map(p => p.brand))].sort();
+
+  $('#fCats').innerHTML = K.categories.map(c => `<label class="check"><input type="checkbox" value="${c.id}" ${state.cats.has(c.id) ? 'checked' : ''}> ${K.esc(c.name)}<em>${all.filter(p => p.category === c.id).length}</em></label>`).join('');
+  $('#fBrands').innerHTML = brands.map(b => `<label class="check"><input type="checkbox" value="${K.esc(b)}" ${state.brands.has(b) ? 'checked' : ''}> ${K.esc(b)}<em>${all.filter(p => p.brand === b).length}</em></label>`).join('');
+  $('#q').value = state.q;
+
+  function render() {
+    state.cats = new Set(U.$$('#fCats input:checked').map(i => i.value));
+    state.brands = new Set(U.$$('#fBrands input:checked').map(i => i.value));
+    const q = $('#q').value.trim().toLowerCase(), min = +$('#pMin').value || 0, max = +$('#pMax').value || Infinity;
+    let list = all.filter(p =>
+      (!state.cats.size || state.cats.has(p.category)) && (!state.brands.size || state.brands.has(p.brand)) &&
+      (!q || (p.name + ' ' + p.brand + ' ' + p.sku).toLowerCase().includes(q)) &&
+      K.priceOf(p) >= min && K.priceOf(p) <= max &&
+      (!$('#inStock').checked || p.stock > 0) && (!$('#onSale').checked || (p.sale && p.sale < p.price)));
+    const s = $('#sort').value;
+    list.sort(s === 'low' ? (a, b) => K.priceOf(a) - K.priceOf(b) : s === 'high' ? (a, b) => K.priceOf(b) - K.priceOf(a) : s === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => (b.featured - a.featured) || ((b.stock > 0) - (a.stock > 0)));
+    $('#list').innerHTML = list.length ? list.map(U.card).join('') : '<div class="empty" style="grid-column:1/-1">No products match these filters. <br><br><button class="btn btn-outline" onclick="document.getElementById(\'clear\').click()">Clear filters</button></div>';
+    $('#count').textContent = `${list.length} product${list.length === 1 ? '' : 's'}`;
+    if (state.cats.size === 1) { const c = K.category([...state.cats][0]); $('#pageTitle').innerHTML = `<span class="o">${K.esc(c.name)}</span>`; $('#crumb').textContent = c.name; document.title = c.name + ' — KPR Pitshop N Sportz'; }
+    else { $('#pageTitle').innerHTML = 'All <span class="o">Products</span>'; $('#crumb').textContent = 'Shop'; }
+    U.reveal($('#list'));
+  }
+  $('#filters').addEventListener('input', render);
+  $('#sort').onchange = render;
+  $('#clear').onclick = () => { U.$$('#filters input').forEach(i => i.type === 'checkbox' ? (i.checked = false) : (i.value = '')); render(); };
+  $('#fToggle').onclick = () => $('#filters').classList.toggle('open');
+  render();
+});
+</script>
+</body>
+</html>

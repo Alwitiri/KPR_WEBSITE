@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product — KPR Pitshop N Sportz</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:ital,wght@0,300;0,600;0,700;0,800;1,300;1,700;1,800;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-nav="shop.html" data-solid="1">
+<main class="wrap" id="root"></main>
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2 class="section-title">You May Also Like</h2><a href="shop.html" class="link-arrow">View all</a></div>
+  <div class="grid grid-4" id="related"></div>
+</div></section>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const K = KPR, U = KPRUI, $ = U.$;
+  const p = K.product(new URLSearchParams(location.search).get('id'));
+  if (!p) { $('#root').innerHTML = '<div class="empty" style="margin-top:140px">Product not found. <br><br><a class="btn btn-outline" href="shop.html">Back to shop</a></div>'; return; }
+  document.title = p.name + ' — KPR Pitshop N Sportz';
+  const cat = K.category(p.category) || { name: '' };
+  const st = K.stockState(p), price = K.priceOf(p), off = p.sale && p.sale < p.price ? Math.round((1 - p.sale / p.price) * 100) : 0;
+  const sel = {};
+  Object.entries(p.variants || {}).forEach(([k, v]) => sel[k] = v[0]);
+
+  $('#root').innerHTML = `<div class="pd">
+    <div class="pd-gallery">
+      <div class="main"><img id="mainImg" src="${K.IMG(p.images[0])}" alt="${K.esc(p.name)}"></div>
+      ${p.images.length > 1 ? `<div class="thumbs">${p.images.map((im, i) => `<button class="${i ? '' : 'active'}" data-img="${im}" aria-label="Image ${i + 1}"><img src="${K.IMG(im)}" alt=""></button>`).join('')}</div>` : ''}
+    </div>
+    <div class="pd-info">
+      <div class="crumbs"><a href="index.html">Home</a> / <a href="shop.html?cat=${p.category}">${K.esc(cat.name)}</a></div>
+      <span class="p-brand">${K.esc(p.brand)} · SKU ${K.esc(p.sku)}</span>
+      <h1>${K.esc(p.name)}</h1>
+      <span class="stock ${st}">${st === 'out' ? 'Out of stock' : st === 'low' ? `Only ${p.stock} left — order soon` : 'In stock · ready to ship'}</span>
+      <div class="pd-price">${K.inr(price)}${off ? `<s>${K.inr(p.price)}</s><span class="off">${off}% off</span>` : ''}</div>
+      <p class="pd-desc">${K.esc(p.desc)}</p>
+      ${Object.entries(p.variants || {}).map(([k, v]) => `<div class="opt-label">${K.esc(k)}</div><div class="chips" data-var="${K.esc(k)}">${v.map((o, i) => `<button class="chip ${i ? '' : 'active'}" data-val="${K.esc(o)}">${K.esc(o)}</button>`).join('')}</div>`).join('')}
+      <div class="opt-label">Quantity</div>
+      <div class="qty"><button id="minus" aria-label="Decrease">−</button><input id="qty" value="1" inputmode="numeric" aria-label="Quantity"><button id="plus" aria-label="Increase">+</button></div>
+      <div class="pd-actions">
+        <button class="btn btn-solid" id="addCart" ${st === 'out' ? 'disabled' : ''}>Add to Cart ${U.I.cart}</button>
+        <button class="btn btn-outline" id="buyNow" ${st === 'out' ? 'disabled' : ''}>Buy Now</button>
+        <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/${K.store.whatsapp}?text=${encodeURIComponent('Hi KPR, I have a question about ' + p.name + ' (' + p.sku + ')')}">Ask on WhatsApp</a>
+      </div>
+      <div class="pd-meta"><div>${U.I.truck} Delivery across India</div><div>${U.I.store} Pick up in Ooty</div><div>${U.I.shield} Genuine products</div></div>
+    </div>
+  </div>
+  <div class="section" style="padding-bottom:0">
+    <div class="tabs"><button class="active" data-tab="specs">Specifications</button><button data-tab="ship">Shipping &amp; Returns</button></div>
+    <div id="tab-specs"><table class="spec-table">${Object.entries(p.specs || {}).map(([k, v]) => `<tr><td>${K.esc(k)}</td><td>${K.esc(v)}</td></tr>`).join('') || '<tr><td colspan="2">Specifications coming soon.</td></tr>'}</table></div>
+    <div id="tab-ship" hidden><p class="pd-desc" style="max-width:700px">Orders placed before 2 PM ship the same day. Free delivery above ₹2,999. Store pickup is free and usually ready within 2 hours. Unused items in original packaging can be returned within 7 days — helmets are non-returnable once worn for hygiene reasons.</p></div>
+  </div>`;
+
+  U.$$('.thumbs button').forEach(b => b.onclick = () => { $('#mainImg').src = K.IMG(b.dataset.img); U.$$('.thumbs button').forEach(x => x.classList.toggle('active', x === b)); });
+  U.$$('[data-var]').forEach(g => g.onclick = e => { const c = e.target.closest('.chip'); if (!c) return; sel[g.dataset.var] = c.dataset.val; g.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c)); });
+  const q = $('#qty'), clamp = v => Math.max(1, Math.min(p.stock || 1, parseInt(v) || 1));
+  $('#minus').onclick = () => q.value = clamp(+q.value - 1);
+  $('#plus').onclick = () => q.value = clamp(+q.value + 1);
+  q.onchange = () => q.value = clamp(q.value);
+  const variant = () => Object.values(sel).join(' / ');
+  $('#addCart').onclick = () => U.addToCart(p.id, clamp(q.value), variant());
+  $('#buyNow').onclick = () => { U.addToCart(p.id, clamp(q.value), variant()); location.href = 'checkout.html'; };
+  U.$$('.tabs button').forEach(b => b.onclick = () => { U.$$('.tabs button').forEach(x => x.classList.toggle('active', x === b)); $('#tab-specs').hidden = b.dataset.tab !== 'specs'; $('#tab-ship').hidden = b.dataset.tab !== 'ship'; });
+
+  const rel = K.products.filter(x => x.id !== p.id && x.status === 'published').sort((a, b) => (b.category === p.category) - (a.category === p.category)).slice(0, 4);
+  $('#related').innerHTML = rel.map(U.card).join(''); U.reveal();
+});
+</script>
+</body>
+</html>

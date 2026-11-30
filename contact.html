@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact — KPR Pitshop N Sportz</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:ital,wght@0,300;0,600;0,700;0,800;1,300;1,700;1,800;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-nav="contact.html">
+<main>
+  <section class="page-hero"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Contact</div>
+    <span class="eyebrow">Visit our store</span><h1 class="display">Find <span class="o">KPR</span></h1>
+    <p>Drop by the Ooty showroom, call us, or message on WhatsApp — we usually reply within the hour.</p></div></section>
+
+  <section class="section"><div class="wrap split" style="align-items:start">
+    <div>
+      <div class="map"><iframe title="KPR Pitshop N Sportz on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Ooty%2C%20Tamil%20Nadu&z=14&output=embed"></iframe></div>
+      <div class="panel" style="margin-top:18px"><div class="info-list" id="info"></div></div>
+    </div>
+    <div class="panel">
+      <h3>Send an enquiry</h3>
+      <form id="enq" class="form-grid">
+        <div class="field"><label for="n">Name</label><input class="input" id="n" required></div>
+        <div class="field"><label for="ph">Mobile</label><input class="input" id="ph" type="tel" required pattern="[0-9+ ]{10,15}"></div>
+        <div class="field full"><label for="t">Topic</label><select class="select" id="t"><option>Product availability</option><option>Installation / service booking</option><option>Order support</option><option>Rider Club</option><option>Other</option></select></div>
+        <div class="field full"><label for="m">Message</label><textarea class="textarea" id="m" rows="5" required></textarea></div>
+        <div class="full" style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-solid">Send enquiry</button><a class="btn btn-ghost" id="waBtn" target="_blank" rel="noopener">WhatsApp us</a></div>
+      </form>
+      <h3 style="margin-top:30px">Opening hours</h3>
+      <table class="hours" style="width:100%" id="hours"></table>
+    </div>
+  </div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const K = KPR, U = KPRUI, $ = U.$, s = K.store;
+  $('#info').innerHTML = `<div>${U.I.pin}<div><small>Address</small>${s.address}</div></div>
+    <div>${U.I.phone}<div><small>Phone</small><a href="tel:${s.phone.replace(/\s/g, '')}">${s.phone}</a></div></div>
+    <div>${U.I.mail}<div><small>Email</small><a href="mailto:${s.email}">${s.email}</a></div></div>`;
+  $('#hours').innerHTML = s.hours.map(h => `<tr><td>${h[0]}</td><td>${h[1]}</td></tr>`).join('');
+  $('#waBtn').href = `https://wa.me/${s.whatsapp}`;
+  $('#enq').onsubmit = e => {
+    e.preventDefault();
+    if (!e.target.checkValidity()) { e.target.querySelector(':invalid').focus(); return U.toast('Please complete the form.'); }
+    // Production: POST to Website API -> Spoaxio CRM as a new enquiry.
+    let list = []; try { list = JSON.parse(localStorage.getItem('kpr_v2_enquiries') || '[]'); } catch (err) {}
+    list.unshift({ name: $('#n').value, phone: $('#ph').value, topic: $('#t').value, msg: $('#m').value, date: new Date().toISOString().slice(0, 10), status: 'Open' });
+    try { localStorage.setItem('kpr_v2_enquiries', JSON.stringify(list)); } catch (err) {}
+    e.target.reset(); U.toast('Thanks! Our team will get back to you shortly.');
+  };
+});
+</script>
+</body>
+</html>

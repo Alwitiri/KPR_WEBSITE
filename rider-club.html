@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rider Club — KPR Pitshop N Sportz</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:ital,wght@0,300;0,600;0,700;0,800;1,300;1,700;1,800;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-nav="rider-club.html">
+<main>
+  <section class="hero" style="height:70vh;min-height:520px">
+    <div class="hero-slide active"><img src="assets/img/community.jpg" alt="" style="width:75%"></div>
+    <div class="wrap"><div class="hero-copy">
+      <span class="eyebrow">KPR Rider Club</span>
+      <h1 class="display"><span class="thin">A Community</span><br><span class="o">Of Riders</span></h1>
+      <p>Group rides through the Nilgiris, workshops at the pitshop and members-only offers.</p>
+      <div class="hero-ctas"><a href="#join" class="btn btn-solid">Become a member</a><a href="#events" class="btn btn-ghost">Upcoming rides</a></div>
+    </div></div>
+  </section>
+
+  <section class="section" id="events"><div class="wrap">
+    <div class="section-head"><h2 class="section-title">Upcoming Rides &amp; Events</h2></div>
+    <div id="eventList"></div>
+  </div></section>
+
+  <section class="section" style="padding-top:0"><div class="wrap">
+    <div class="section-head"><h2 class="section-title">Rider Gallery</h2><span style="color:var(--muted);font-size:13px">Tag <b style="color:var(--orange)">#RideKPR</b> to be featured</span></div>
+    <div class="gallery">
+      <div><img src="assets/img/community.jpg" alt="Rider on a hill road" loading="lazy"></div>
+      <div><img src="assets/img/hero-bike.jpg" alt="Rider with orange naked bike" loading="lazy"></div>
+      <div><img src="assets/img/store.jpg" alt="KPR showroom" loading="lazy"></div>
+      <div><img src="assets/img/p-exhaust.jpg" alt="Performance exhaust" loading="lazy"></div>
+    </div>
+  </div></section>
+
+  <section class="section" id="join" style="padding-top:0"><div class="wrap">
+    <div class="section-head"><h2 class="section-title">Membership</h2></div>
+    <div class="tiers">
+      <div class="tier reveal"><h4>Rider</h4><div class="price">Free</div><ul><li>Monthly ride invites</li><li>Member newsletter</li><li>Birthday coupon</li></ul><button class="btn btn-ghost btn-block" data-tier="Rider">Join free</button></div>
+      <div class="tier hot reveal"><h4>Pitcrew</h4><div class="price">₹999<s style="font-size:13px;color:var(--muted);text-decoration:none"> / year</s></div><ul><li>Everything in Rider</li><li>5% off all gear</li><li>Free chain service every quarter</li><li>Priority installation slots</li></ul><button class="btn btn-solid btn-block" data-tier="Pitcrew">Join Pitcrew</button></div>
+      <div class="tier reveal"><h4>Road Captain</h4><div class="price">₹2,499<s style="font-size:13px;color:var(--muted);text-decoration:none"> / year</s></div><ul><li>Everything in Pitcrew</li><li>10% off all gear</li><li>Lead club rides</li><li>Early access to new arrivals</li></ul><button class="btn btn-ghost btn-block" data-tier="Road Captain">Join Road Captain</button></div>
+    </div>
+    <p style="font-size:11.5px;color:var(--dim);margin-top:12px">Tier names and pricing are suggestions — edit to match KPR's plan.</p>
+  </div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const K = KPR, U = KPRUI;
+  const M = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const evs = K.content.events.filter(e => new Date(e.date) >= new Date(new Date().toDateString())).sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById('eventList').innerHTML = evs.map(e => { const d = new Date(e.date + 'T00:00'); return `<div class="event reveal"><div class="date"><b>${String(d.getDate()).padStart(2, '0')}</b><span>${M[d.getMonth()]}</span></div><div><h4>${K.esc(e.title)}</h4><p>${K.esc(e.place)} · ${e.seats} spots</p></div><a class="btn btn-outline" target="_blank" rel="noopener" href="https://wa.me/${K.store.whatsapp}?text=${encodeURIComponent('I want to join: ' + e.title)}">Register</a></div>`; }).join('') || '<div class="empty">New rides are announced soon. Join the club to get notified.</div>';
+  document.querySelectorAll('[data-tier]').forEach(b => b.onclick = () => {
+    const name = prompt(`Join ${b.dataset.tier} — your name and mobile number:`); if (!name) return;
+    let m = []; try { m = JSON.parse(localStorage.getItem('kpr_v2_members') || '[]'); } catch (e) {}
+    m.unshift({ name, tier: b.dataset.tier, date: new Date().toISOString().slice(0, 10) });
+    try { localStorage.setItem('kpr_v2_members', JSON.stringify(m)); } catch (e) {}
+    U.toast(`Welcome to the ${b.dataset.tier} crew! We'll be in touch.`);
+  });
+  U.reveal();
+});
+</script>
+</body>
+</html>

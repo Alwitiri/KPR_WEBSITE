@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout — KPR Pitshop N Sportz</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:ital,wght@0,300;0,600;0,700;0,800;1,300;1,700;1,800;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-nav="cart.html">
+<main>
+  <section class="page-hero"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="cart.html">Cart</a> / Checkout</div><h1 class="display">Check<span class="o">out</span></h1></div></section>
+  <section class="section"><div class="wrap" id="root"></div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/cart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const K = KPR, U = KPRUI, $ = U.$;
+  if (!KPRCart.lines().length) { $('#root').innerHTML = `<div class="empty">Your cart is empty.<br><br><a href="shop.html" class="btn btn-outline">Shop now</a></div>`; return; }
+
+  $('#root').innerHTML = `<div class="steps"><span class="on"><b>1</b>Cart</span><i></i><span class="on"><b>2</b>Details &amp; payment</span><i></i><span><b>3</b>Confirmation</span></div>
+  <form class="cart-layout" id="co" novalidate>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="panel"><h3>Contact</h3><div class="form-grid">
+        <div class="field"><label for="name">Full name</label><input class="input" id="name" required autocomplete="name"></div>
+        <div class="field"><label for="phone">Mobile number</label><input class="input" id="phone" required type="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}"></div>
+        <div class="field full"><label for="email">Email (for order updates)</label><input class="input" id="email" type="email" autocomplete="email"></div>
+      </div></div>
+      <div class="panel"><h3>Delivery method</h3>
+        <label class="pay-opt"><input type="radio" name="ship" value="Delivery" checked><div><b>Home delivery</b><small>2–5 working days across India</small></div></label>
+        <label class="pay-opt"><input type="radio" name="ship" value="Store pickup"><div><b>Pick up at KPR Ooty</b><small>Free · usually ready within 2 hours</small></div></label>
+        <div class="form-grid" id="addr" style="margin-top:10px">
+          <div class="field full"><label for="a1">Address</label><input class="input" id="a1" required autocomplete="street-address"></div>
+          <div class="field"><label for="city">City</label><input class="input" id="city" required autocomplete="address-level2"></div>
+          <div class="field"><label for="pin">PIN code</label><input class="input" id="pin" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="postal-code"></div>
+          <div class="field full"><label for="state">State</label><select class="select" id="state"><option>Tamil Nadu</option><option>Kerala</option><option>Karnataka</option><option>Other</option></select></div>
+        </div>
+      </div>
+      <div class="panel"><h3>Payment</h3>
+        <label class="pay-opt"><input type="radio" name="pay" value="UPI" checked><div><b>UPI</b><small>GPay, PhonePe, Paytm</small></div></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="Card"><div><b>Credit / Debit card</b><small>Processed securely by the payment gateway</small></div></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="COD"><div><b>Cash on delivery / Pay at store</b><small>Pay when you receive or collect</small></div></label>
+      </div>
+    </div>
+    <div class="panel" id="summary" style="position:sticky;top:100px"></div>
+  </form>`;
+
+  const pickup = () => document.querySelector('[name=ship]:checked').value === 'Store pickup';
+  function summary() {
+    const t = KPRCart.totals(pickup());
+    $('#summary').innerHTML = `<h3>Order Summary</h3>
+      ${KPRCart.lines().map(l => `<div class="sum-row"><span>${K.esc(l.p.name)} × ${l.qty}</span><span>${K.inr(K.priceOf(l.p) * l.qty)}</span></div>`).join('')}
+      <div class="sum-row" style="border-top:1px solid var(--line);margin-top:8px;padding-top:14px"><span>Subtotal</span><span>${K.inr(t.sub)}</span></div>
+      ${t.discount ? `<div class="sum-row" style="color:var(--green)"><span>Coupon ${t.coupon}</span><span>− ${K.inr(t.discount)}</span></div>` : ''}
+      <div class="sum-row"><span>Shipping</span><span>${t.ship ? K.inr(t.ship) : 'Free'}</span></div>
+      <div class="sum-row total"><span>Total</span><span>${K.inr(t.total)}</span></div>
+      <button class="btn btn-solid btn-block" style="margin-top:18px">Place Order ${U.I.arrow}</button>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px;text-align:center">Stock is re-checked when you place the order.</p>`;
+    $('#addr').style.display = pickup() ? 'none' : '';
+    U.$$('#addr [required]').forEach(i => i.disabled = pickup());
+  }
+  document.querySelectorAll('[name=ship]').forEach(r => r.onchange = summary);
+  summary();
+
+  $('#co').onsubmit = e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.checkValidity()) { const bad = f.querySelector(':invalid'); bad.focus(); bad.style.borderColor = 'var(--red)'; U.toast('Please fill in the highlighted field.'); return; }
+    // Stock conflict guard: in production this is an atomic reserve call to the Spoaxio inventory API.
+    const lines = KPRCart.lines(), short = lines.filter(l => l.p.stock < l.qty);
+    if (short.length) { U.toast(`Sorry — ${K.esc(short[0].p.name)} now has only ${short[0].p.stock} in stock. Please update your cart.`); return; }
+    const t = KPRCart.totals(pickup());
+    const orders = K.orders, id = 'KPR' + (Math.max(1000, ...orders.map(o => +o.id.replace(/\D/g, ''))) + 1);
+    orders.unshift({ id, customer: $('#name').value, phone: $('#phone').value, email: $('#email').value, date: new Date().toISOString().slice(0, 10),
+      items: lines.map(l => ({ id: l.id, qty: l.qty, variant: l.variant, price: K.priceOf(l.p) })), total: t.total,
+      status: 'New', pay: document.querySelector('[name=pay]:checked').value, ship: pickup() ? 'Store pickup' : 'Delivery',
+      address: pickup() ? '' : [$('#a1').value, $('#city').value, $('#pin').value, $('#state').value].join(', ') });
+    K.orders = orders;
+    const prods = K.products; lines.forEach(l => { const p = prods.find(x => x.id === l.id); p.stock -= l.qty; }); K.products = prods;
+    try { localStorage.setItem('kpr_v2_myorders', JSON.stringify([id, ...JSON.parse(localStorage.getItem('kpr_v2_myorders') || '[]')])); } catch (err) {}
+    KPRCart.clear();
+    $('#root').innerHTML = `<div class="steps"><span class="on"><b>1</b>Cart</span><i></i><span class="on"><b>2</b>Details &amp; payment</span><i></i><span class="on"><b>3</b>Confirmation</span></div>
+      <div class="panel" style="text-align:center;padding:50px 24px;max-width:620px;margin:0 auto">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(31,174,91,.15);color:#4ad187;display:grid;place-items:center;margin:0 auto 18px;font-size:30px">✓</div>
+        <h2 class="display" style="font-size:38px">Order <span class="o">Placed</span></h2>
+        <p style="color:var(--muted);margin:14px 0 24px">Order <b style="color:#fff">#${id}</b> is confirmed. We'll send updates to ${K.esc($('#phone').value)}.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="account.html" class="btn btn-solid">Track order</a><a href="shop.html" class="btn btn-ghost">Continue shopping</a></div>
+      </div>`;
+    scrollTo({ top: 0, behavior: 'smooth' });
+  };
+});
+</script>
+</body>
+</html>

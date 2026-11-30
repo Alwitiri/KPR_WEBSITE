@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Account — KPR Pitshop N Sportz</title>
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Saira:ital,wght@0,300;0,600;0,700;0,800;1,300;1,700;1,800;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-nav="account.html">
+<main>
+  <section class="page-hero"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / My Account</div><h1 class="display">My <span class="o">Account</span></h1></div></section>
+  <section class="section"><div class="wrap" id="root"></div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const K = KPR, U = KPRUI, $ = U.$;
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem('kpr_v2_' + k)) ?? d; } catch (e) { return d; } };
+  const set = (k, v) => { try { localStorage.setItem('kpr_v2_' + k, JSON.stringify(v)); } catch (e) {} };
+  const FLOW = ['New', 'Confirmed', 'Processing', 'Shipped', 'Completed'];
+
+  function login() {
+    $('#root').innerHTML = `<div class="panel" style="max-width:440px;margin:0 auto">
+      <h3>Sign in with your mobile</h3><p style="color:var(--muted);font-size:13.5px;margin-bottom:18px">We'll send a one-time code. (Demo: any 4 digits work.)</p>
+      <form id="lf" style="display:flex;flex-direction:column;gap:12px">
+        <input class="input" id="lphone" type="tel" placeholder="Mobile number" required pattern="[0-9+ ]{10,15}">
+        <input class="input" id="lotp" placeholder="OTP" inputmode="numeric" pattern="[0-9]{4,6}" hidden>
+        <button class="btn btn-solid btn-block" id="lbtn">Send OTP</button></form></div>`;
+    $('#lf').onsubmit = e => {
+      e.preventDefault();
+      if ($('#lotp').hidden) { if (!$('#lphone').checkValidity()) return U.toast('Enter a valid mobile number.'); $('#lotp').hidden = false; $('#lotp').required = true; $('#lotp').focus(); $('#lbtn').textContent = 'Verify & sign in'; return; }
+      if (!$('#lotp').checkValidity()) return U.toast('Enter the code you received.');
+      set('user', { phone: $('#lphone').value, name: '', addresses: [] }); render('orders');
+    };
+  }
+
+  function render(tab) {
+    const user = get('user', null); if (!user) return login();
+    $('#root').innerHTML = `<div class="acct"><nav class="acct-nav">
+        <button data-t="orders">My Orders</button><button data-t="profile">Profile</button><button data-t="addresses">Saved Addresses</button><button data-t="logout">Sign out</button></nav>
+      <div class="panel" id="pane"></div></div>`;
+    U.$$('.acct-nav button').forEach(b => { b.classList.toggle('active', b.dataset.t === tab); b.onclick = () => b.dataset.t === 'logout' ? (localStorage.removeItem('kpr_v2_user'), login()) : render(b.dataset.t); });
+    const pane = $('#pane');
+    if (tab === 'orders') {
+      const mine = get('myorders', []), orders = K.orders.filter(o => mine.includes(o.id));
+      pane.innerHTML = `<h3>Order history</h3>` + (orders.length ? orders.map(o => {
+        const step = FLOW.indexOf(o.status);
+        return `<div class="order-card"><header><span>Order <b>#${o.id}</b> · ${o.date}</span><span class="pill ${o.status.toLowerCase()}">${o.status}</span></header>
+          ${o.items.map(i => { const p = K.product(i.id); return `<div class="sum-row"><span>${K.esc(p ? p.name : i.id)} × ${i.qty} <small style="color:var(--dim)">${K.esc(i.variant)}</small></span><span>${K.inr(i.price * i.qty)}</span></div>`; }).join('')}
+          <div class="sum-row" style="color:#fff;font-weight:600"><span>${o.ship} · ${o.pay}</span><span>${K.inr(o.total)}</span></div>
+          ${o.status === 'Cancelled' ? '' : `<div class="track">${FLOW.map((s, i) => `<div class="${i <= step ? 'done' : ''}">${s === 'Shipped' && o.ship === 'Store pickup' ? 'Ready' : s}</div>`).join('')}</div>`}</div>`;
+      }).join('') : `<div class="empty">No orders yet.<br><br><a class="btn btn-outline" href="shop.html">Start shopping</a></div>`);
+    }
+    if (tab === 'profile') {
+      pane.innerHTML = `<h3>Profile</h3><form id="pf" class="form-grid">
+        <div class="field"><label>Name</label><input class="input" id="pn" value="${K.esc(user.name)}"></div>
+        <div class="field"><label>Mobile</label><input class="input" value="${K.esc(user.phone)}" disabled></div>
+        <div class="field full"><label>Email</label><input class="input" id="pe" type="email" value="${K.esc(user.email || '')}"></div>
+        <div class="field full"><label>My bike</label><input class="input" id="pb" placeholder="e.g. KTM Duke 390" value="${K.esc(user.bike || '')}"></div>
+        <div class="full"><button class="btn btn-solid">Save profile</button></div></form>`;
+      $('#pf').onsubmit = e => { e.preventDefault(); Object.assign(user, { name: $('#pn').value, email: $('#pe').value, bike: $('#pb').value }); set('user', user); U.toast('Profile saved.'); };
+    }
+    if (tab === 'addresses') {
+      pane.innerHTML = `<h3>Saved addresses</h3>${user.addresses.map((a, i) => `<div class="order-card" style="display:flex;justify-content:space-between;gap:10px"><span>${K.esc(a)}</span><button class="remove" data-del="${i}">Delete</button></div>`).join('') || '<p style="color:var(--muted);margin-bottom:16px">No saved addresses.</p>'}
+        <form id="af" style="display:flex;gap:10px;margin-top:8px"><input class="input" id="an" placeholder="House, street, city, PIN" required><button class="btn btn-outline">Add</button></form>`;
+      $('#af').onsubmit = e => { e.preventDefault(); user.addresses.push($('#an').value); set('user', user); render('addresses'); };
+      U.$$('[data-del]').forEach(b => b.onclick = () => { user.addresses.splice(+b.dataset.del, 1); set('user', user); render('addresses'); });
+    }
+  }
+  render('orders');
+});
+</script>
+</body>
+</html>
