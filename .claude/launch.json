@@ -7,6 +7,11 @@
       "runtimeArgs": ["-m", "http.server", "8090", "--directory", "B:/kpr website"],
       "port": 8090,
       "autoPort": false
+    },
+    {
+      "name": "kpr-vercel-dev",
+      "url": "http://localhost:3011",
+      "port": 3011
     }
   ]
 }

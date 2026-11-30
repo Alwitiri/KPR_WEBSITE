@@ -430,3 +430,30 @@ button{cursor:pointer;background:none;border:0}
   .section-title{letter-spacing:3px;font-size:13px}
   .section-title::before{width:28px}
 }
+
+/* ---------- Mobile polish ---------- */
+/* clip (not hidden) stops sideways scroll without breaking position:sticky in the scroll showcase */
+html,body{overflow-x:clip}
+@media (max-width:900px){
+  /* closed menu: off-screen AND out of the tab order / screen readers */
+  .nav{visibility:hidden;transition:transform .3s,visibility 0s .3s}
+  .nav.open{visibility:visible;transition:transform .3s}
+  .hero{height:auto;max-height:none;min-height:0;padding:120px 0 70px}
+}
+@media (max-width:640px){
+  /* 16px+ inputs stop iPhones from zooming in when a field is tapped */
+  input,select,textarea,.input,.select,.textarea{font-size:16px}
+  .foot-main ul{gap:2px}
+  .foot-main ul a{display:inline-block;padding:7px 0}
+  .crumbs a{display:inline-block;padding:6px 0}
+  .remove{padding:8px 0;margin-top:0}
+  .p-name a,a.p-name{display:inline-block;padding:6px 0}
+  .crumbs{gap:10px}
+  .link-arrow{padding:8px 0}
+  .qty button{width:44px}
+  .sc-btn{font-size:12px}
+  .sub-form input,.search-bar input{font-size:16px}
+  .foot-bottom nav{gap:4px 18px}
+  .foot-bottom nav a{display:inline-block;padding:8px 0}
+  .hero h1{margin:16px 0 18px}
+}
